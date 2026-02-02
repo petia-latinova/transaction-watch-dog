@@ -1,0 +1,33 @@
+{
+  "name": "transaction-watch-dog",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "docker compose up --build",
+    "dev": "nodemon src/server.js",
+    "start-db": "docker compose -f docker-compose.db.yml up",
+    "stop-db": "docker compose -f docker-compose.db.yml down",
+    "lint": "eslint src",
+    "prepare:dev": "husky install"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mysql2": "^3.16.2",
+    "sequelize": "^6.37.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@eslint/markdown": "^7.5.1",
+    "eslint": "^9.39.2",
+    "globals": "^17.3.0",
+    "husky": "^9.1.7",
+    "nodemon": "^3.1.11"
+  },
+  "type": "module"
+}
