@@ -4,7 +4,6 @@ class FilterEngine {
   constructor(provider = null) {
     this.provider = provider;
 
-
     // Domain-specific operators for blockchain data
     this.operators = {
       // ========== ADDRESS OPERATORS ==========
@@ -13,15 +12,15 @@ class FilterEngine {
        * Exact address match (case-insensitive)
        * @example {field: "transaction.from", operator: "addressEq", value: "0xabc..."}
        */
-      'addressEq': (a, b) => {
-              if (!a || !b) return false;
+      addressEq: (a, b) => {
+        if (!a || !b) return false;
         return a.toLowerCase() === b.toLowerCase();
       },
 
       /**
        * Address not equal (case-insensitive)
        */
-      'addressNeq': (a, b) => {
+      addressNeq: (a, b) => {
         if (!a || !b) return true;
         return a.toLowerCase() !== b.toLowerCase();
       },
@@ -30,19 +29,19 @@ class FilterEngine {
        * Address in list (whitelist/blacklist)
        * @example {field: "transaction.to", operator: "addressIn", value: ["0xabc...", "0xdef..."]}
        */
-      'addressIn': (a, b) => {
+      addressIn: (a, b) => {
         if (!a || !Array.isArray(b)) return false;
         const addrLower = a.toLowerCase();
-        return b.some(addr => addr.toLowerCase() === addrLower);
+        return b.some((addr) => addr.toLowerCase() === addrLower);
       },
 
       /**
        * Address not in list
        */
-      'addressNotIn': (a, b) => {
+      addressNotIn: (a, b) => {
         if (!a || !Array.isArray(b)) return true;
         const addrLower = a.toLowerCase();
-        return !b.some(addr => addr.toLowerCase() === addrLower);
+        return !b.some((addr) => addr.toLowerCase() === addrLower);
       },
 
       // ========== NUMERIC OPERATORS (BigInt safe) ==========
@@ -51,39 +50,39 @@ class FilterEngine {
        * Numeric equality (handles hex and decimal strings)
        * @example {field: "transaction.value", operator: "numEq", value: "1000000000000000000"}
        */
-      'numEq': (a, b) => this._compareBigInt(a, b, '='),
+      numEq: (a, b) => this._compareBigInt(a, b, '='),
 
       /**
        * Numeric not equal
        */
-      'numNeq': (a, b) => !this._compareBigInt(a, b, '='),
+      numNeq: (a, b) => !this._compareBigInt(a, b, '='),
 
       /**
        * Greater than
        * @example {field: "transaction.value", operator: "numGt", value: "1000000000000000000"}
        */
-      'numGt': (a, b) => this._compareBigInt(a, b, '>'),
+      numGt: (a, b) => this._compareBigInt(a, b, '>'),
 
       /**
        * Greater than or equal
        */
-      'numGte': (a, b) => this._compareBigInt(a, b, '>='),
+      numGte: (a, b) => this._compareBigInt(a, b, '>='),
 
       /**
        * Less than
        */
-      'numLt': (a, b) => this._compareBigInt(a, b, '<'),
+      numLt: (a, b) => this._compareBigInt(a, b, '<'),
 
       /**
        * Less than or equal
        */
-      'numLte': (a, b) => this._compareBigInt(a, b, '<='),
+      numLte: (a, b) => this._compareBigInt(a, b, '<='),
 
       /**
        * Between inclusive
        * @example {field: "transaction.value", operator: "numBetween", value: {min: "1000", max: "1000000"}}
        */
-      'numBetween': (a, b) => {
+      numBetween: (a, b) => {
         const val = this._toBigInt(a);
         const min = this._toBigInt(b.min);
         const max = this._toBigInt(b.max);
@@ -97,7 +96,7 @@ class FilterEngine {
        * @example {field: "transaction.input", operator: "methodIs", value: "0xa9059cbb"}
        * @example {field: "transaction.input", operator: "methodIs", value: "transfer"}
        */
-      'methodIs': (input, method) => {
+      methodIs: (input, method) => {
         if (!input || !method) return false;
 
         // If method is a function signature (0x...)
@@ -108,11 +107,11 @@ class FilterEngine {
         // If method is a function name, we need to compute selector
         // This is simplified - in production you'd have a mapping
         const commonMethods = {
-          'transfer': '0xa9059cbb',
-          'transferFrom': '0x23b872dd',
-          'approve': '0x095ea7b3',
-          'swapExactTokensForETH': '0x18cbafe5',
-          'addLiquidity': '0xe8e33700'
+          transfer: '0xa9059cbb',
+          transferFrom: '0x23b872dd',
+          approve: '0x095ea7b3',
+          swapExactTokensForETH: '0x18cbafe5',
+          addLiquidity: '0xe8e33700',
         };
 
         const selector = commonMethods[method];
@@ -123,7 +122,7 @@ class FilterEngine {
        * Check if input contains specific data (for parameter matching)
        * @example {field: "transaction.input", operator: "inputContains", value: "a0b1c2d3"}
        */
-      'inputContains': (input, pattern) => {
+      inputContains: (input, pattern) => {
         if (!input || !pattern) return false;
         return input.toLowerCase().includes(pattern.toLowerCase());
       },
@@ -134,12 +133,12 @@ class FilterEngine {
        * Check if transaction has a specific event
        * @example {operator: "hasEvent", value: {address: "0x...", signature: "0x..."}}
        */
-      'hasEvent': (transaction, eventCriteria) => {
+      hasEvent: (transaction, eventCriteria) => {
         if (!transaction.logs) return false;
 
         const { address, signature, topics = [] } = eventCriteria;
 
-        return transaction.logs.some(log => {
+        return transaction.logs.some((log) => {
           // Check address
           if (address && !this.operators.addressEq(log.address, address)) {
             return false;
@@ -153,9 +152,11 @@ class FilterEngine {
           // Check topics (null = wildcard)
           for (let i = 0; i < topics.length; i++) {
             const expectedTopic = topics[i];
-            if (expectedTopic !== null &&
+            if (
+              expectedTopic !== null &&
               expectedTopic !== undefined &&
-              log.topics[i] !== expectedTopic) {
+              log.topics[i] !== expectedTopic
+            ) {
               return false;
             }
           }
@@ -168,7 +169,7 @@ class FilterEngine {
        * Check if log topics match pattern
        * @example {field: "log.topics", operator: "topicsMatch", value: [null, "0x...", null]}
        */
-      'topicsMatch': (topics, pattern) => {
+      topicsMatch: (topics, pattern) => {
         if (!topics || !pattern) return false;
 
         for (let i = 0; i < pattern.length; i++) {
@@ -189,7 +190,7 @@ class FilterEngine {
        * Check if transaction is contract creation
        * @example {field: "transaction.to", operator: "isContractCreation"}
        */
-      'isContractCreation': (toAddress) => {
+      isContractCreation: (toAddress) => {
         return toAddress === null || toAddress === undefined || toAddress === '0x';
       },
 
@@ -197,7 +198,7 @@ class FilterEngine {
        * Check if transaction is to a contract (requires provider)
        * @example {field: "transaction.to", operator: "isContract", value: true}
        */
-      'isContract': async (address, shouldBeContract) => {
+      isContract: async (address, shouldBeContract) => {
         if (!this.provider || !address) return false;
 
         try {
@@ -215,9 +216,9 @@ class FilterEngine {
        * Logical AND between multiple conditions
        * @example {operator: "and", value: [{field: "...", operator: "..."}, {...}]}
        */
-      'and': async (transaction, conditions) => {
+      and: async (transaction, conditions) => {
         for (const condition of conditions) {
-          if (!await this._evaluateCondition(condition, transaction)) {
+          if (!(await this._evaluateCondition(condition, transaction))) {
             return false;
           }
         }
@@ -227,7 +228,7 @@ class FilterEngine {
       /**
        * Logical OR between multiple conditions
        */
-      'or': async (transaction, conditions) => {
+      or: async (transaction, conditions) => {
         for (const condition of conditions) {
           if (await this._evaluateCondition(condition, transaction)) {
             return true;
@@ -239,16 +240,16 @@ class FilterEngine {
       /**
        * Boolean equality
        */
-      'boolEq': (a, b) => {
+      boolEq: (a, b) => {
         return !!a === !!b;
       },
 
       /**
        * Logical NOT
        */
-      'not': async (transaction, condition) => {
+      not: async (transaction, condition) => {
         return !(await this._evaluateCondition(condition, transaction));
-      }
+      },
     };
 
     // Field resolvers
@@ -286,13 +287,13 @@ class FilterEngine {
       'log.data': (tx, logIndex = 0) => tx.logs?.[logIndex]?.data || tx.logs?.[logIndex]?.input,
 
       // Derived fields
-      'isContractCreation': (tx) => !tx.to,
-      'isContractCall': (tx) => tx.to && (tx.data || tx.input)?.length > 2,
-      'isETHTransfer': (tx) => {
+      isContractCreation: (tx) => !tx.to,
+      isContractCall: (tx) => tx.to && (tx.data || tx.input)?.length > 2,
+      isETHTransfer: (tx) => {
         const val = this._toBigInt(tx.value);
         const hasNoData = !tx.data || tx.data === '0x' || tx.data === '0x0';
         return val > 0n && hasNoData;
-      }
+      },
     };
   }
 
@@ -335,12 +336,18 @@ class FilterEngine {
     if (aVal === null || bVal === null) return false;
 
     switch (operator) {
-      case '=': return aVal === bVal;
-      case '>': return aVal > bVal;
-      case '>=': return aVal >= bVal;
-      case '<': return aVal < bVal;
-      case '<=': return aVal <= bVal;
-      default: return false;
+      case '=':
+        return aVal === bVal;
+      case '>':
+        return aVal > bVal;
+      case '>=':
+        return aVal >= bVal;
+      case '<':
+        return aVal < bVal;
+      case '<=':
+        return aVal <= bVal;
+      default:
+        return false;
     }
   }
 
@@ -354,9 +361,12 @@ class FilterEngine {
           const [, field, index] = match;
           const logIndex = parseInt(index);
           switch (field) {
-            case 'topics': return transaction.logs?.[logIndex]?.topics;
-            case 'address': return transaction.logs?.[logIndex]?.address;
-            case 'data': return transaction.logs?.[logIndex]?.data;
+            case 'topics':
+              return transaction.logs?.[logIndex]?.topics;
+            case 'address':
+              return transaction.logs?.[logIndex]?.address;
+            case 'data':
+              return transaction.logs?.[logIndex]?.data;
           }
         }
       }
@@ -464,14 +474,17 @@ class FilterEngine {
       if (config.conditions) {
         for (const condition of config.conditions) {
           const conditionResult = await this._evaluateCondition(condition, transaction);
-          console.log(`[CONFIG_EVAL] Rule ${rule.id} condition check:`, condition, `Result: ${conditionResult}`);
+          console.log(
+            `[CONFIG_EVAL] Rule ${rule.id} condition check:`,
+            condition,
+            `Result: ${conditionResult}`,
+          );
           if (!conditionResult) return false;
         }
         return true;
       }
 
       return false;
-
     } catch (error) {
       logger.error(`Error evaluating rule ${rule.id}:`, error);
       return false;
@@ -485,7 +498,7 @@ class FilterEngine {
 
     if (type === 'AND') {
       for (const condition of conditions) {
-        if (!await this._evaluateCondition(condition, transaction)) {
+        if (!(await this._evaluateCondition(condition, transaction))) {
           return false;
         }
       }
@@ -588,7 +601,7 @@ class FilterEngine {
 
     return {
       isValid: errors.length === 0,
-      errors
+      errors,
     };
   }
 
