@@ -22,10 +22,9 @@ export const RuleController = {
   },
 
   async remove(req, res) {
-    console.log(`[API] DELETE /api/rules/${req.params.id}`);
     await RuleService.remove(req.params.id);
     res.status(204).end();
-  }
+  },
 };
 
 export default RuleController;

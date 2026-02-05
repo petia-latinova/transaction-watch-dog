@@ -370,7 +370,7 @@ class FilterEngine {
           }
         }
       }
-      console.warn(`No resolver found for field: ${fieldPath}`);
+      logger.warn(`No resolver found for field: ${fieldPath}`);
       return null;
     }
 
@@ -396,10 +396,6 @@ class FilterEngine {
       return await this.operators.isContract(fieldValue, value);
     }
 
-    if (operator === 'hasConfirmations') {
-      return this.operators.hasConfirmations(transaction, value);
-    }
-
     if (operator === 'and' || operator === 'or' || operator === 'not') {
       return await this.operators[operator](transaction, value);
     }
@@ -415,7 +411,7 @@ class FilterEngine {
 
     try {
       const result = operatorFn(fieldValue, value);
-      console.log(`Evaluating ${field} (${fieldValue}) ${operator} ${value} => ${result}`);
+      logger.info(`Evaluating ${field} (${fieldValue}) ${operator} ${value} => ${result}`);
       return result;
     } catch (error) {
       logger.error(`Error evaluating condition ${field} ${operator} ${value}:`, error);
@@ -474,7 +470,7 @@ class FilterEngine {
       if (config.conditions) {
         for (const condition of config.conditions) {
           const conditionResult = await this._evaluateCondition(condition, transaction);
-          console.log(
+          logger.info(
             `[CONFIG_EVAL] Rule ${rule.id} condition check:`,
             condition,
             `Result: ${conditionResult}`,

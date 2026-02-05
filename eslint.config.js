@@ -21,6 +21,6 @@ export default [
     },
   },
   {
-    ignores: ['node_modules/', 'dist/', 'db_check.log'],
+    ignores: ['node_modules/', 'dist/'],
   },
 ];
