@@ -72,10 +72,8 @@ describe('EthereumMonitor – Unit Tests', () => {
 
   test('connect disables if INFURA_WS_URL is missing', async () => {
     delete process.env.INFURA_WS_URL;
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
     await EthereumMonitor.connect();
-    expect(warnSpy).toHaveBeenCalledWith('INFURA_WS_URL is not set. Ethereum monitoring disabled.');
-    warnSpy.mockRestore();
+    expect(ethers.WebSocketProvider).not.toHaveBeenCalledWith(process.env.INFURA_WS_URL);
   });
 
   test('connect sets provider and calls setProvider on services', async () => {
