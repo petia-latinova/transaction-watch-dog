@@ -31,4 +31,7 @@ app.use(express.json());
 app.use('/api/rules', rulesRouter);
 app.use('/api/transactions', transactionsRouter);
 
+// TODO: Here needs to be added logic to sync the missed block on project restart or the project will not be production ready.
+// It's not implemented because it slows down the restrating of a showcase project and it's not in the requirments.
+
 export default app;
